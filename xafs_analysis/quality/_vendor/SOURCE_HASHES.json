@@ -1,0 +1,25 @@
+{
+  "bl8c_dir": "C:\\xafsfit\\BL8C",
+  "files": {
+    "features.py": {
+      "source": "ml/features.py",
+      "sha256": "7fb6a291ff15ac7af077ddb63bd2ed59cd36166f3db47e683e7e9f1fd8824dbe"
+    },
+    "xafs_engine.py": {
+      "source": "core/xafs_engine.py",
+      "sha256": "ff0a6a50460d9697732233658aa0b8caf11b42dcbe91939f1bf8b2ec86a01a91"
+    },
+    "raw_parser.py": {
+      "source": "parser/raw_parser.py",
+      "sha256": "16cf91c188a7a70944e745665572facb29eaa44769815a8ba8497f7dcde425a5"
+    },
+    "edge_evidence.py": {
+      "source": "ml/edge_evidence.py",
+      "sha256": "ab1806e9de2b4353bb4410b5d4866882129747d594e661c54911a994dd417520"
+    },
+    "model_meta.py": {
+      "source": "ml/model_meta.py",
+      "sha256": "1b85e348421bfe6477b889806230accf4851bc40f58e4754c343390742bc6174"
+    }
+  }
+}

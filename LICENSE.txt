@@ -1,0 +1,30 @@
+X-Tributary — Copyright & use / 저작권 · 이용
+============================================
+
+English
+-------
+No copyright is claimed on X-Tributary. Anyone may use, copy, modify and distribute it without
+restriction. It is provided "as is", without warranty of any kind.
+
+The third-party components it uses (Larch/xraylarch, FEFF, pymatgen, xraydb, Qt/PySide6, pyqtgraph,
+NumPy, SciPy, scikit-learn ...) remain under their own licenses.
+
+When you publish results obtained with this program, please cite the Larch literature:
+  M. Newville, "Larch: An Analysis Package for XAFS and Related Spectroscopies",
+  J. Phys.: Conf. Ser. 430, 012007 (2013).
+Citing FEFF, pymatgen (path calculation / structure reading) and Demeter (whose layout is followed)
+is also welcome; see Help > Acknowledgements & citations.
+
+한국어
+------
+X-Tributary 에는 저작권을 주장하지 않습니다. 누구나 제한 없이 사용·복사·수정·배포할 수 있으며,
+어떤 보증도 없이 있는 그대로 제공됩니다.
+
+프로그램이 쓰는 외부 구성요소(Larch/xraylarch, FEFF, pymatgen, xraydb, Qt/PySide6, pyqtgraph,
+NumPy, SciPy, scikit-learn …)는 각자의 라이선스를 따릅니다.
+
+이 프로그램으로 얻은 결과를 논문으로 게재할 때는 Larch 관련 문헌을 인용해 주세요:
+  M. Newville, "Larch: An Analysis Package for XAFS and Related Spectroscopies",
+  J. Phys.: Conf. Ser. 430, 012007 (2013).
+FEFF · pymatgen(경로 계산·구조 읽기), Demeter(화면 구성)도 함께 인용하면 좋습니다
+(Help ▸ Acknowledgements & citations 참고).
