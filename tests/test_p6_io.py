@@ -29,7 +29,7 @@ def groups():
 
 
 def test_merge_averages_and_keeps_inputs(groups):
-    fe = [g for g in groups if g.name.startswith('ref_2ndscan')]
+    fe = list(groups)                                             # 예제는 모두 Fe K
     before = [np.array(g.result.mu) for g in fe]
     m = merge_xafs(fe)
     assert m.fmt == 'merged' and m.mode == 'mu' and m.header['merged_from'] == [g.name for g in fe]
@@ -43,12 +43,15 @@ def test_merge_averages_and_keeps_inputs(groups):
     assert abs(mn.result.edge_step - 1.0) < 0.15                  # 정규화본 병합 → step ≈ 1
 
 
-def test_merge_rejects_bad_input(groups):
-    ga, fe = groups[0], groups[-1]
+def test_merge_rejects_bad_input(groups, tmp_path):
+    from _examples import shifted_copy
+    other = read_group(shifted_copy(FILES[0], tmp_path))          # 다른 흡수단(에너지만 3700 eV 옮긴 사본)
+    analyze(other)
+    fe = groups[-1]
     with pytest.raises(ValueError, match='2개'):
         merge_xafs([fe])
-    with pytest.raises(ValueError, match='E0'):                    # Ga 와 Fe 는 병합 불가
-        merge_xafs([ga, fe])
+    with pytest.raises(ValueError, match='E0'):                    # 흡수단이 다르면 병합 불가
+        merge_xafs([other, fe])
     with pytest.raises(ValueError):
         merge_xafs([fe, groups[-2]], kind='chi')
 
@@ -84,11 +87,11 @@ def test_report_marks_unjudged_and_judged(groups, tmp_path):
         g.quality = None
     rows = report_rows(groups)
     assert all(r['ai_label'] == '미판정' for r in rows)           # 판독은 선택 — 안 돌렸으면 미판정
-    groups[1].quality = assess(groups[1])                          # Ga2S3: 글리치 후보 2개
+    groups[1].quality = assess(groups[1])                          # Fe3O4: 글리치 후보 1개(7711.8 eV)
     groups[2].quality = {'predicted_category': 'excluded', 'exclude_reason': '형식 아님'}
     rows = report_rows(groups)
-    assert rows[1]['ai_label'] == '글리치 의심' and rows[1]['n_glitch_candidates'] == 2
-    assert len(rows[1]['glitch_energies_eV'].split()) == 2 and 'pipeline_v14' in rows[1]['model']
+    assert rows[1]['ai_label'] == '글리치 의심' and rows[1]['n_glitch_candidates'] == 1
+    assert len(rows[1]['glitch_energies_eV'].split()) == 1 and 'pipeline_v18' in rows[1]['model']
     assert rows[2]['note'] == '형식 아님' and rows[0]['ai_label'] == '미판정'
     c = write_csv(groups, str(tmp_path / 'r.csv'))
     assert open(c, 'rb').read(3) == b'\xef\xbb\xbf'               # 엑셀용 BOM
@@ -99,4 +102,4 @@ def test_report_marks_unjudged_and_judged(groups, tmp_path):
     groups[1].name = '<b>x</b>'                                    # HTML 이스케이프
     h = open(write_html(groups, str(tmp_path / 'r2.html')), encoding='utf-8').read()
     assert '<b>x</b>' not in h and '&lt;b&gt;x&lt;/b&gt;' in h
-    groups[1].name = 'ref_2ndrun_Ga2S3'
+    groups[1].name = 'Fe3O4'

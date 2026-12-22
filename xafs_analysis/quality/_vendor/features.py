@@ -617,24 +617,51 @@ class LeaveOneOutRecurrence:
 GLITCH_NOVEL_THRESHOLD = 0.99
 
 
-def hybrid_glitch_probs(stage3, stage3_novel, X, point_names, base_threshold, novel_threshold=GLITCH_NOVEL_THRESHOLD):
+def hybrid_glitch_probs(stage3, stage3_novel, X, point_names, base_threshold, novel_threshold=GLITCH_NOVEL_THRESHOLD,
+                        cnn=None, mu=None, point_idx=None, return_source=False):
     """혼합 설계의 **유효 확률**. 반환값을 `>= base_threshold` 로 거르면 그것이 곧 혼합 판정이다(호출부가 임계값 하나로 계속 거를 수 있게).
-      · recurrence > 0 인 점(그 에너지에서 다른 파일의 글리치가 있었음): 기존 모델의 확률 그대로.
-      · recurrence = 0 인 점(처음 보는 에너지): 새 에너지 모델의 확률 q — q >= novel_threshold 면 max(q, base_threshold) 로 끌어올리고,
-        아니면 base_threshold 바로 아래로 눌러 후보에서 뺀다.
-    stage3_novel 이 없으면(구버전 번들) 기존 모델 확률을 그대로 돌려준다. X: (n, 특징) 배열/리스트, point_names: 열 이름."""
+      · recurrence > 0 인 점(그 에너지에서 다른 파일의 글리치가 있었음): 기존 모델의 확률 그대로. (트랙 1: HGB)
+      · recurrence = 0 인 점(처음 보는 에너지): 새 에너지 모델의 확률 q — q >= 임계값이면 max(q, base_threshold) 로 끌어올리고,
+        아니면 base_threshold 바로 아래로 눌러 후보에서 뺀다. (트랙 2)
+    🟢 [변경, 2026-11-25] 트랙 2 의 판정자: 번들에 CNN(`cnn`, ml.cnn_novel)이 있고 곡선(`mu`)과 각 행의 곡선 인덱스(`point_idx`)가 주어지면 **CNN**
+    (자기 임계값 cnn['threshold']), 아니면 기존 leave-one-file-out HGB(`stage3_novel`, novel_threshold). 둘 다 없으면(구버전 번들) 기존 모델 확률 그대로.
+    return_source=True 면 (유효 확률, 트랙 2 가 판정한 점의 불리언 마스크)를 돌려준다 — 화면이 "새 에너지(CNN) 후보"를 따로 표시할 수 있게.
+    X: (n, 특징) 배열/리스트, point_names: 열 이름."""
     Xa = np.asarray(X, dtype=float)
     p = stage3.predict_proba(Xa)[:, 1]
-    if stage3_novel is None or 'energy_recurrence' not in point_names:
-        return p
+    source = np.zeros(len(p), dtype=bool)
+
+    def _ret(out):
+        return (out, source) if return_source else out
+
+    if 'energy_recurrence' not in point_names:
+        return _ret(p)
     novel = Xa[:, list(point_names).index('energy_recurrence')] == 0
     if not novel.any():
-        return p
-    q = stage3_novel.predict_proba(Xa[novel])[:, 1]
-    eff = np.where(q >= novel_threshold, np.maximum(q, base_threshold), np.minimum(q, base_threshold - 1e-6))
+        return _ret(p)
+    q, thr = None, novel_threshold
+    if cnn is not None and mu is not None and point_idx is not None:
+        try:
+            try:
+                from .cnn_novel import cnn_curve_probs          # 웹(paladin_core._vendor)처럼 패키지 안에서 불릴 때
+            except ImportError:
+                from ml.cnn_novel import cnn_curve_probs        # 데스크톱 앱(ml 이 네임스페이스 패키지)
+            curve = cnn_curve_probs(cnn, mu)
+            if curve is not None:
+                q = curve[np.asarray(point_idx, dtype=int)[novel]]
+                thr = cnn.get('threshold', novel_threshold)
+        except Exception:
+            q = None                      # CNN 실패는 판정을 막지 않는다 — 아래 HGB 새 에너지 모델로 대신한다
+    if q is None:
+        if stage3_novel is None:
+            return _ret(p)
+        q = stage3_novel.predict_proba(Xa[novel])[:, 1]
+        thr = novel_threshold
+    eff = np.where(q >= thr, np.maximum(q, base_threshold), np.minimum(q, base_threshold - 1e-6))
     out = p.copy()
     out[novel] = eff
-    return out
+    source[novel] = True
+    return _ret(out)
 
 
 def expand_edge_label_tolerance(energy, marked_indices, tolerance_ev=EDGE_LABEL_TOLERANCE_EV):

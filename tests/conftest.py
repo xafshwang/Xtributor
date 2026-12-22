@@ -1,8 +1,11 @@
 """모든 GUI 테스트 공통: 열 선택 대화상자(모달)는 테스트에서 띄우지 않고 제안값으로 즉시 수락한다.
 대화상자 자체를 검증하는 테스트(test_p7_columns.py)는 이 패치를 우회한다(`real_dialog` 마커)."""
 import os
+import sys
 
 import pytest
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))     # tests/_examples.py 같은 시험용 도우미
 
 os.environ['XTRIB_LANG'] = 'ko'                      # 시험은 한국어 화면 기준(사용자의 저장된 언어 설정에 영향받지 않게). 영어는 tests/test_p20_i18n.py 가 따로 본다
 

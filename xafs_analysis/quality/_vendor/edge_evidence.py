@@ -127,6 +127,24 @@ def step_at(profile, energy):
     return float(z[j])
 
 
+# 🟢 [추가, 2026-11-24] 이종 엣지 **모델 후보**의 오탐 후처리 — 후보 점에서 PIPS(IF/I0) 계단 z 가 이 값 미만이면 후보에서 뺀다(증거가 없는 파일은 그대로).
+# 정식 코퍼스 5-fold out-of-fold(예측 507점: TP 223 / FP 284, Job list J-12): 점의 계단 z 중앙값이 진짜 엣지 94.6 · 오탐 20.8 · 무작위 음성 11.5 였고,
+# z≥20 만 인정하면 P 0.440→0.575, R 0.829→0.766, F1 0.575→0.657(z≥10 0.594, ≥15 0.615, ≥30 0.615, ≥40 0.602 — 곡선이 매끄럽다).
+# 임계값을 같은 데이터에서 골랐으므로 새 리뷰가 쌓이면 다시 확인할 것. 글리치→엣지 옮김 규칙(IF_STEP_THRESHOLD=60)과는 별개다 — 이건 모델이 이미 엣지로 본 점을 거른다.
+EDGE_MODEL_MIN_STEP = 20.0
+
+
+def filter_model_edge_candidates(profile, energies, min_step=EDGE_MODEL_MIN_STEP):
+    """이종 엣지 모델 후보(energies: {점 인덱스: 에너지}) 중 PIPS 계단 증거가 있는 것만 남긴 인덱스 집합.
+    profile 이 없거나(IF/I0 채널 없음) 그 에너지에 대응하는 원시 점이 없으면 **걸러내지 않고 그대로 둔다**(증거가 없는 것은 근거 없이 버리지 않는다)."""
+    kept = set()
+    for i, e in energies.items():
+        z = step_at(profile, e) if profile is not None else None
+        if z is None or z >= min_step:
+            kept.add(i)
+    return kept
+
+
 def edge_suspects(profile, energies, threshold=IF_STEP_THRESHOLD):
     """energies: {키: 에너지(eV)} → {키: IF 계단 z} 중 threshold 이상인 것만."""
     out = {}

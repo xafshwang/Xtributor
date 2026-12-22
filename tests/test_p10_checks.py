@@ -48,14 +48,14 @@ def test_every_group_has_an_unchecked_checkbox(win):
 
 
 def test_checking_updates_count_and_survives_refresh(win):
-    check(win, [1, 3])
-    assert [g.name for g in win.checked_groups()] == [win.groups[1].name, win.groups[3].name]
+    check(win, [0, 2])
+    assert [g.name for g in win.checked_groups()] == [win.groups[0].name, win.groups[2].name]
     assert '2 checked' in win.group_count.text()
     win.run_quality_all()                                         # 표를 다시 채워도 체크 표시는 유지된다
     win.refresh_plot()
-    assert win.listw.checked_rows() == [1, 3]
-    win.listw.setCurrentRow(0)                                    # 현재 그룹(선택)을 바꿔도 체크와는 별개
-    assert win.listw.checked_rows() == [1, 3]
+    assert win.listw.checked_rows() == [0, 2]
+    win.listw.setCurrentRow(1)                                    # 현재 그룹(선택)을 바꿔도 체크와는 별개
+    assert win.listw.checked_rows() == [0, 2]
     win.listw.set_all_checked(True)
     assert len(win.checked_groups()) == len(FILES) and '%d checked' % len(FILES) in win.group_count.text()
     win.listw.set_all_checked(False)
@@ -82,7 +82,7 @@ def test_merge_uses_checked_groups_before_selection(win):
 def test_ai_check_runs_only_on_checked(win):
     check(win, [0, 2])
     win.run_quality_selected()
-    assert [g.quality is not None for g in win.groups][:4] == [True, False, True, False]
+    assert [g.quality is not None for g in win.groups][:3] == [True, False, True]
     assert all(g.quality is None for i, g in enumerate(win.groups) if i not in (0, 2))
     assert win.listw.item(0, 1).text() != '미판독' and win.listw.item(1, 1).text() == '미판독'
 
@@ -90,10 +90,10 @@ def test_ai_check_runs_only_on_checked(win):
 def test_remove_checked(win):
     n = len(win.groups)
     names = [g.name for g in win.groups]
-    check(win, [1, 4])
+    check(win, [0, 2])
     win.remove_checked()
     assert len(win.groups) == n - 2 and win.listw.rowCount() == n - 2
-    assert [g.name for g in win.groups] == [x for i, x in enumerate(names) if i not in (1, 4)]
+    assert [g.name for g in win.groups] == [x for i, x in enumerate(names) if i not in (0, 2)]
     win.remove_checked()                                          # 체크가 없으면 아무것도 지우지 않는다
     assert len(win.groups) == n - 2 and '체크한 그룹이 없습니다' in win.statusBar().currentMessage()
 

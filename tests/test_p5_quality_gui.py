@@ -69,7 +69,7 @@ def test_all_groups_judged_with_badges(win):
     from xafs_analysis.gui.quality_panel import category_of
     assert all(g.quality is not None for g in win.groups)
     cats = {g.name: category_of(g.quality) for g in win.groups}
-    assert cats['ref_2ndrun_Ga2O3'] == 'clean' and cats['ref_2ndrun_Ga2S3'] == 'glitch'     # P4 에서 BL8C 와 대조한 값
+    assert cats == {'Fe2O3': 'clean', 'Fe3O4': 'glitch', 'FeS2': 'glitch'}                # P4 에서 BL8C 와 대조한 값(v18)
     for i, g in enumerate(win.groups):
         it = win.listw.item(i)
         assert not it.icon().isNull() and 'PALADIN' in it.toolTip()
@@ -77,26 +77,26 @@ def test_all_groups_judged_with_badges(win):
 
 def test_panel_shows_verdict_and_candidates(win):
     from xafs_analysis.gui.quality_panel import candidates
-    g = select(win, 'ref_2ndscan_FeS2')
+    g = select(win, 'FeS2')                                           # v18: 글리치 1점(7711.8 eV), BL8C 와 같은 판정
     assert win.quality.verdict.text() == '글리치 의심'
     rows = candidates(g.quality)
-    assert win.quality.table.rowCount() == len(rows) >= 2
-    assert win.quality.vals['edge'].text() == '1개'
-    assert any(r['type'] == 'edge' and r['candidate'] for r in rows)
+    assert win.quality.table.rowCount() == len(rows) >= 1
+    assert [round(r['energy'], 1) for r in rows if r['type'] == 'glitch' and r['candidate']] == [7711.8]
+    assert win.quality.vals['glitch'].text().startswith('1')
     assert '참고용' in win.quality.foot.text()                       # 힌트 고지
-    select(win, 'ref_2ndrun_Ga2O3')
+    select(win, 'Fe2O3')
     assert win.quality.verdict.text() == '이상 없음'
     assert not any(r['candidate'] for r in candidates(win.current().quality))   # 약한 점(p<임계)만 흐리게 나열될 수 있음
 
 
 def test_markers_on_E_only(win):
-    g = select(win, 'ref_2ndscan_FeS2')
+    g = select(win, 'FeS2')
     n_cand = sum(1 for r in __import__('xafs_analysis.gui.quality_panel', fromlist=['x']).candidates(g.quality)
                  if r['candidate'])
     win.plots._set_kind('E')
-    assert len(scatters(win)) >= 2                                    # 약한 점 + 후보(글리치·엣지)
+    assert len(scatters(win)) >= 1                                    # 후보(글리치) — 약한 점이 있으면 그것도
     win.plots._set_kind('k')                                          # k 에도 표시(선택·제거는 μ(E) 에서만)
-    assert len(scatters(win)) >= 2
+    assert len(scatters(win)) >= 1
     win.plots._set_kind('R')
     assert scatters(win) == []
     # 후보 마커의 x 위치는 후보 에너지(E0 기준)와 일치
@@ -104,23 +104,23 @@ def test_markers_on_E_only(win):
     xs = np.concatenate([s.getData()[0] for s in scatters(win)])
     r = g.result
     want = [row['energy'] - r.e0 for row in __import__('xafs_analysis.gui.quality_panel', fromlist=['x']).candidates(g.quality) if row['type'] == 'glitch']   # 이종 엣지는 표시하지 않음
-    assert all(np.isclose(w, xs).any() for w in want) and n_cand >= 2
+    assert all(np.isclose(w, xs).any() for w in want) and n_cand >= 1
 
 
 def test_marker_toggle_and_clean_group(win):
-    select(win, 'ref_2ndscan_FeS2')
+    select(win, 'FeS2')
     win.plots._set_kind('E')
     assert scatters(win)
     win.quality.show_markers.setChecked(False)
     assert scatters(win) == []
     win.quality.show_markers.setChecked(True)
     assert scatters(win)
-    select(win, 'ref_2ndrun_Ga2O3')                                   # 후보 없는 그룹: 큰 후보 마커 없음(약한 점만)
+    select(win, 'Fe2O3')                                   # 후보 없는 그룹: 큰 후보 마커 없음(약한 점만)
     assert all(s.opts['size'] < 10 for s in scatters(win))
 
 
 def test_markers_follow_energy_shift(win):
-    g = select(win, 'ref_2ndscan_FeS2')
+    g = select(win, 'FeS2')
     win.plots._set_kind('E')
     before = np.sort(np.concatenate([s.getData()[0] for s in scatters(win)]))
     win.settings.f['eshift'].setText('4')
@@ -131,13 +131,13 @@ def test_markers_follow_energy_shift(win):
 
 
 def test_row_selection_highlights(win):
-    g = select(win, 'ref_2ndscan_FeS2')
+    g = select(win, 'FeS2')
     win.plots._set_kind('E')
     n0 = len(scatters(win))
     win.quality.table.selectRow(0)
     assert win.plots.highlight == win.quality._rows[0]['energy']
     assert len(scatters(win)) == n0 + 1
-    select(win, 'ref_2ndrun_Ga2S3')
+    select(win, 'Fe3O4')
     assert win.plots.highlight is None                                # 그룹을 바꾸면 강조 해제
 
 
@@ -165,7 +165,7 @@ def test_auto_check_toggle_and_rerun(win, tmp_path):
 
 def test_quality_does_not_change_analysis(win):
     """판정은 힌트일 뿐 분석 결과·파라미터를 바꾸지 않는다."""
-    g = select(win, 'ref_2ndscan_FeS2')
+    g = select(win, 'FeS2')
     chi, params = np.array(g.result.chi), g.params.as_dict()
     win.run_quality(g, force=True)
     assert np.allclose(chi, g.result.chi) and params == g.params.as_dict()

@@ -41,7 +41,7 @@ def select_rows(w, rows):
 
 def test_merge_selected_adds_group(win):
     n = len(win.groups)
-    fe_rows = [i for i, g in enumerate(win.groups) if g.name.startswith('ref_2ndscan')]
+    fe_rows = list(range(len(win.groups)))                              # 예제는 모두 Fe K
     before = [np.array(win.groups[i].result.mu) for i in fe_rows]
     select_rows(win, fe_rows)
     m = win.merge_selected('mu')
@@ -55,12 +55,14 @@ def test_merge_selected_adds_group(win):
     assert mn is not None and abs(mn.result.edge_step - 1.0) < 0.15 and mn.name == 'merge_2'
 
 
-def test_merge_errors_are_reported_not_raised(win):
+def test_merge_errors_are_reported_not_raised(win, tmp_path):
+    from _examples import shifted_copy
     select_rows(win, [0])
     assert win.merge_selected() is None and '2개' in str(win._warned[-1])
-    select_rows(win, [0, len(win.groups) - 1])                          # Ga + Fe
+    win.add_files([shifted_copy(FILES[0], tmp_path)])                    # 다른 흡수단(에너지만 옮긴 사본)
+    select_rows(win, [0, len(win.groups) - 1])
     assert win.merge_selected() is None and 'E0' in str(win._warned[-1])
-    assert len(win.groups) == len(FILES)
+    assert len(win.groups) == len(FILES) + 1
 
 
 def test_export_current_and_cancel(win, tmp_path):

@@ -11,3 +11,7 @@ dist/
 settings.ini
 *.xtrib
 *.fpj
+# PALADIN 모델: tools/sync_from_bl8c.py 가 복사한다(배포 여부는 따로 정한다)
+xafs_analysis/quality/models/*.joblib
+# 저장소에 올리지 않는 측정 데이터(로컬 보관)
+Examples/private/

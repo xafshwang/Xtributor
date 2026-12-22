@@ -3,7 +3,7 @@
   "files": {
     "features.py": {
       "source": "ml/features.py",
-      "sha256": "7fb6a291ff15ac7af077ddb63bd2ed59cd36166f3db47e683e7e9f1fd8824dbe"
+      "sha256": "b6584d54bbd0b21a81cdc743624b397d531d7cdb457b702fccf079c46cf9c241"
     },
     "xafs_engine.py": {
       "source": "core/xafs_engine.py",
@@ -15,11 +15,15 @@
     },
     "edge_evidence.py": {
       "source": "ml/edge_evidence.py",
-      "sha256": "ab1806e9de2b4353bb4410b5d4866882129747d594e661c54911a994dd417520"
+      "sha256": "62ddfca0d69c759b07ec5ba7d698c2d1658be51ecbac75b36999b166aa806564"
     },
     "model_meta.py": {
       "source": "ml/model_meta.py",
       "sha256": "1b85e348421bfe6477b889806230accf4851bc40f58e4754c343390742bc6174"
+    },
+    "cnn_novel.py": {
+      "source": "ml/cnn_novel.py",
+      "sha256": "a070262f770a4b885460312b782d7fa1f688b081fb3ec2226aa1f5b690decae0"
     }
   }
 }

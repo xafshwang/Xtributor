@@ -23,7 +23,7 @@ from ._vendor.xafs_engine import process_xafs_data, extract_raw_channel, DEFAULT
 from ._vendor.features import (compute_spectrum_features, compute_point_features,
                                get_valid_item_candidates, compute_item_candidate_features, ITEM_FEATURES, item_features_for_model,
                                compute_true_kspace_point_features, hybrid_glitch_probs, GLITCH_NOVEL_THRESHOLD)
-from ._vendor.edge_evidence import if_step_profile, edge_suspects
+from ._vendor.edge_evidence import if_step_profile, edge_suspects, filter_model_edge_candidates
 from . import settings as S
 from ..i18n import tx
 
@@ -247,7 +247,8 @@ def analyze(data, slot, item=None, norm=None, include_curves=True):
             if rows_g:
                 Xg = [[f.get(n, np.nan) for n in pt_names] for _, f in rows_g]
                 probs_g = hybrid_glitch_probs(slot['stage3'], slot.get('stage3_novel'), Xg, pt_names, threshold,
-                                              slot.get('stage3_novel_threshold', GLITCH_NOVEL_THRESHOLD))   # 혼합 설계(2026-11-16)
+                                              slot.get('stage3_novel_threshold', GLITCH_NOVEL_THRESHOLD),   # 혼합 설계(2026-11-16)
+                                              cnn=slot.get('stage3_novel_cnn'), mu=y, point_idx=[i for i, _ in rows_g])   # 새 에너지 구역은 CNN(v17~)
                 for (i, _), p in zip(rows_g, probs_g):
                     if p >= S.CANDIDATE_MIN_PROB:
                         glitch_all.append((int(i), float(p)))
@@ -268,6 +269,14 @@ def analyze(data, slot, item=None, norm=None, include_curves=True):
                     if flag:
                         edge_idx.append(int(i))
                         edge_pts.append((int(i), p))
+                if edge_idx:                     # 형광(PIPS) 채널에 계단 증거가 없는 엣지 모델 후보는 뺀다(BL8C auto_review 와 같은 규칙)
+                    try:
+                        _kept = filter_model_edge_candidates(if_step_profile(data.get('scan_data'), data.get('Column Names')),
+                                                             {i: float(x[i]) for i in edge_idx})
+                        edge_idx = [i for i in edge_idx if i in _kept]
+                        edge_pts = [(i, p) for i, p in edge_pts if i in _kept]
+                    except Exception:
+                        pass
 
     # 형광(PIPS, Ch3 IF) 채널에서 계단이 확인된 글리치 후보는 이종 엣지 후보로 옮긴다(BL8C 리뷰 화면·자동 리뷰와 같은 규칙).
     suspect_map = {}

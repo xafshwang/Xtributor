@@ -23,7 +23,7 @@ def win(monkeypatch):
     w = MainWindow()
     w.show()
     w.add_files(FILES)
-    w.listw.setCurrentRow(5)                       # ref_2ndscan_FeS2: 글리치·이종 엣지 후보가 있는 데이터
+    w.listw.setCurrentRow([os.path.basename(p) for p in FILES].index('FeS2.000'))     # 글리치 후보가 있는 데이터
     return w
 
 

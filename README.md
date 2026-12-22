@@ -59,7 +59,7 @@ Options: data files given on the command line are opened at start;
 `--windowed` (normal window instead of maximized), `--minimal` (hide the side panels),
 `--dual` (put the panels in separate windows on another monitor).
 
-Sample reference spectra (Fe and Ga compounds) are in `Examples/rawdata`.
+Sample spectra (Fe K edge: Fe2O3, Fe3O4, FeS2) are in `Examples/rawdata`.
 
 Settings are saved in `%USERPROFILE%\.x_tributary\settings.ini`.
 
@@ -81,7 +81,7 @@ that source tree; skip them with `--deselect` when it is not available.
 | `xafs_analysis/core` | Analysis: reading groups, normalization, merge, alignment, FEFF, path models, fitting, projects |
 | `xafs_analysis/gui` | PySide6 interface (main window, Athena settings, Artemis panel, plots, 3D view) |
 | `xafs_analysis/io` | File reading and export |
-| `xafs_analysis/quality` | AI data-quality check (PALADIN pipeline and trained model) |
+| `xafs_analysis/quality` | AI data-quality check (PALADIN pipeline). The trained model file is not in the repository; without it the AI check reports that the model is missing |
 | `tests` | pytest suite |
 | `tools` | Helper scripts (icon generation, syncing the quality pipeline) |
 | `Examples/rawdata` | Sample reference spectra |
@@ -99,7 +99,7 @@ If you publish results obtained with this program, please cite Larch:
 > M. Newville, "Larch: An Analysis Package for XAFS and Related Spectroscopies",
 > *J. Phys.: Conf. Ser.* **430**, 012007 (2013).
 
-Citing FEFF, pymatgen and Demeter is also welcome (*Help ▸ Acknowledgements & citations*).
+Citing FEFF, pymatgen and Demeter is also welcome (*Help ▸ About X-Tributary*).
 
 ---
 

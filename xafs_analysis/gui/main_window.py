@@ -384,8 +384,7 @@ class MainWindow(FileActionsMixin, GroupActionsMixin, EditActionsMixin, QualityA
         self.act_fullscreen.setCheckable(True)
         self.act_fullscreen.toggled.connect(self.set_fullscreen)
         h = mb.addMenu('&Help')
-        h.addAction('About %s' % APP_NAME, lambda: self.show_about())
-        h.addAction('Acknowledgements && citations…', lambda: self.show_about(citations=True))
+        h.addAction('About %s' % APP_NAME, lambda: self.show_about())          # 감사·인용도 About 창 안에 있다(같은 창이라 메뉴는 하나만)
 
     def set_language_pref(self, code):
         """언어(ko/en)를 저장한다. 이미 만든 화면의 글자는 그대로이므로 다시 시작해야 적용된다."""

@@ -217,19 +217,19 @@ def test_gui_flow_with_dialog_apply_to_rest_and_cancel(qapp, monkeypatch):
     monkeypatch.setattr(QtWidgets.QMessageBox, 'warning', lambda *a, **k: None)
     w = MainWindow()
     assert w.act_column_dialog.isChecked()                                                # 기본 켜짐
-    w.add_files(EX[:3])
-    assert len(shown) == 1 and len(w.groups) == 3                                         # 대화상자는 한 번, 나머지엔 적용
+    w.add_files(EX[:2])
+    assert len(shown) == 1 and len(w.groups) == 2                                         # 대화상자는 한 번, 나머지엔 적용
     idx = {c: i for i, c in enumerate(w.groups[0].columns)}
     assert all(g.mode == 'custom' and g.spec.denom == [idx['ir']] for g in w.groups)
     assert w.settings.f['mode'].currentText() == 'custom'
     # 취소 → 그룹 추가 없음
     monkeypatch.setattr(column_dialog.ColumnDialog, 'exec', lambda self: QtWidgets.QDialog.Rejected)
-    w.add_files([EX[3]])
-    assert len(w.groups) == 3
+    w.add_files([EX[2]])
+    assert len(w.groups) == 2
     # 대화상자를 끄면 묻지 않고 기본 규칙으로 연다
     w.act_column_dialog.setChecked(False)
-    w.add_files([EX[3]])
-    assert len(w.groups) == 4 and w.groups[-1].mode == 'transmission'
+    w.add_files([EX[2]])
+    assert len(w.groups) == 3 and w.groups[-1].mode == 'transmission'
 
 
 @pytest.mark.real_dialog

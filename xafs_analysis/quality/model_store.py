@@ -19,7 +19,7 @@ from ._vendor.features import SPECTRUM_FEATURES, POINT_FEATURES
 from ._vendor.model_meta import stage_is_reliable
 from ..i18n import tx
 
-DEFAULT_MODEL = 'pipeline_v14.joblib'
+DEFAULT_MODEL = 'pipeline_v18.joblib'
 _LOCK = threading.Lock()
 _CACHE = {}
 
@@ -54,6 +54,7 @@ def _build_slot(bundle, name, raw):
         'stage3_threshold': bundle.get('stage3_glitch_threshold', 0.98),
         'stage3_novel': bundle.get('stage3_glitch_novel'),
         'stage3_novel_threshold': bundle.get('stage3_glitch_novel_threshold', 0.99),
+        'stage3_novel_cnn': bundle.get('stage3_glitch_novel_cnn'),          # 처음 보는 에너지 구역의 글리치 CNN(numpy 가중치, 없으면 HGB 가 맡는다)
         'stage3_energy_recurrence': bundle.get('stage3_glitch_energy_recurrence', {}),
         'stage3_edge_energy_recurrence': bundle.get('stage3_edge_energy_recurrence', {}),
         'model_file': name,
@@ -92,7 +93,8 @@ def model_info(slot):
         'stages': {'stage0_item': slot['stage0'] is not None, 'stage1_test': slot['stage1'] is not None,
                    'stage2_noisy': slot['stage2'] is not None,
                    'stage2b_background': slot['stage2b_bkg_anomaly'] is not None,
-                   'stage3_glitch': slot['stage3'] is not None, 'stage3_edge': slot['stage3_edge'] is not None},
+                   'stage3_glitch': slot['stage3'] is not None, 'stage3_glitch_cnn': slot.get('stage3_novel_cnn') is not None,
+                   'stage3_edge': slot['stage3_edge'] is not None},
         'n_spectrum_features': len(slot['spectrum_features'] or []),
         'n_point_features': len(slot['point_features'] or []),
     }

@@ -67,7 +67,7 @@ def test_three_plots_draw_simultaneously_and_follow_selection(win):
     items = lambda c: pa.canvases[c].plot.plotItem.listDataItems()
     names = lambda c: [it.opts.get('name') for it in items(c)]
     assert 'μ(E)' in names('E') and 'χ(k)' in names('k') and '|χ(R)|' in names('R')      # 한 번에 세 그래프
-    win.listw.setCurrentRow(3)
+    win.listw.setCurrentRow(2)
     g = win.current()
     assert np.allclose(items('k')[0].getData()[1], g.result.chi * g.result.k ** 2)       # k 그래프는 현재 그룹의 χ(k)
     assert np.allclose(items('R')[0].getData()[1], g.result.chir_mag[g.result.r <= 6])

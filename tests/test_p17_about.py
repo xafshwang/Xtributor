@@ -46,7 +46,7 @@ def test_help_menu_has_about_and_citations_and_dialog_content(win, monkeypatch):
     from xafs_analysis.gui import about
     helps = [m for m in win.menuBar().findChildren(QtWidgets.QMenu) if m.title() == '&Help'][0]
     texts = [a.text() for a in helps.actions()]
-    assert 'About X-Tributary' in texts and 'Acknowledgements && citations…' in texts                # 메뉴에서는 && 가 & 로 표시된다
+    assert [t for t in texts if t] == ['About X-Tributary']                             # Help 에는 About 하나 — 감사·인용은 About 창 안에
     monkeypatch.setattr(about.AboutDialog, 'exec', lambda self: 0)                    # 모달 창은 열지 않고 내용만 확인
     dlg = win.show_about(citations=True)
     plain = dlg.browser.toPlainText()

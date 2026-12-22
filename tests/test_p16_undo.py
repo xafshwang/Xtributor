@@ -127,18 +127,18 @@ def test_remove_group_undo_keeps_position_and_selection(win):
     gs = list(win.groups)
     win.listw.setCurrentRow(1)
     win.remove_current()
-    assert win.groups == [gs[0], gs[2], gs[3]]
+    assert win.groups == [gs[0], gs[2]]
     win.undo()
-    assert win.groups == gs and win.listw.count() == 4 and win.current() is gs[1]    # 같은 자리에 되돌아온다
-    assert [win.listw.item(r, 0).text() for r in range(4)] == [g.name for g in gs]
+    assert win.groups == gs and win.listw.count() == 3 and win.current() is gs[1]    # 같은 자리에 되돌아온다
+    assert [win.listw.item(r, 0).text() for r in range(3)] == [g.name for g in gs]
     win.redo()
-    assert win.groups == [gs[0], gs[2], gs[3]]
+    assert win.groups == [gs[0], gs[2]]
     win.undo()
     win.listw.set_all_checked(False)
     win.listw.item(0, 0).setCheckState(__import__('qtpy.QtCore', fromlist=['Qt']).Qt.Checked)
     win.listw.item(2, 0).setCheckState(__import__('qtpy.QtCore', fromlist=['Qt']).Qt.Checked)
     win.remove_checked()
-    assert win.groups == [gs[1], gs[3]]
+    assert win.groups == [gs[1]]
     win.undo()
     assert win.groups == gs
     assert win.listw.checked_rows() == [0, 2]                                        # 체크 표시도 복원
@@ -147,7 +147,7 @@ def test_remove_group_undo_keeps_position_and_selection(win):
 def test_merge_and_add_files_undo(win):
     n = len(win.groups)
     win.listw.set_all_checked(False)
-    for r in (0, 1, 2):                                          # 같은 원소(Ga)의 세 그룹만 병합할 수 있다
+    for r in (0, 1, 2):                                          # 같은 원소(Fe K)의 세 그룹
         win.listw.item(r, 0).setCheckState(__import__('qtpy.QtCore', fromlist=['Qt']).Qt.Checked)
     m = win.merge_selected('mu')
     assert m is not None and len(win.groups) == n + 1
